@@ -56,7 +56,7 @@ The application uses a Front Controller plus MVC-style organization. `FrontContr
 
 ## My Role
 
-**Full-stack Java Web Developer — scope to tailor to your actual contribution**
+**Full-stack Java Web Developer**
 
 - Built JDBC DAO/facade operations and the SQL Server schema for users, catalog, orders, shipping, payments, and order details.
 - Implemented the transactional checkout workflow and order-status management.
