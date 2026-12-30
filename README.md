@@ -1,6 +1,8 @@
-# 🛒 ElectroSh5 — Java Servlet E-commerce Store
+# 🛒 ElectroSh5 — Java Servlet Electronics Store
 
-> A server-rendered electronics storefront for browsing products, managing a session cart and wishlist, and completing orders with shipping and payment details.
+> An online electronics store built with plain Servlets, JSP and JDBC, without a framework.
+
+![Demo](images/demo.gif)
 
 ## Overview
 
@@ -12,7 +14,17 @@ ElectroSh5 covers the core shopping flow for a small electronics retailer: custo
 
 ## 📸 Demo
 
-[▶️ Watch video demo](https://youtu.be/xNw5Iu7kyOA)
+[▶️ Short demo (31 seconds)](demo/demo.mp4) · [Full demo on YouTube](https://youtu.be/xNw5Iu7kyOA)
+
+| Home page | New products |
+| --- | --- |
+| ![Home page](images/home.webp) | ![New products](images/new-products.webp) |
+| **Hot deals** | **Laptops** |
+| ![Hot deals](images/hot-deals.webp) | ![Laptops](images/laptops.webp) |
+| **Cameras** |  |
+| ![Cameras](images/cameras.webp) |  |
+
+Screens were recorded locally with sample data.
 
 ## Tech Stack
 
@@ -34,25 +46,45 @@ ElectroSh5 covers the core shopping flow for a small electronics retailer: custo
 
 ## Architecture
 
-```text
-Browser
-  |
-  v
-FrontController (*.do) ──> Domain Servlet Controllers
-                              |-- ProductController
-                              |-- CartController
-                              |-- UserController
-                              |-- OrderController
-                              `-- ManagerController
-                                      |
-                                      v
-                              DAO / Facade layer
-                                      |
-                                      v
-                         JDBC + Microsoft SQL Server
+```mermaid
+flowchart TD
+    B[Browser] -->|"*.do"| F[FrontController]
+    F --> P[ProductController]
+    F --> C[CartController]
+    F --> U[UserController]
+    F --> O[OrderController]
+    F --> M[ManagerController]
+    P --> D[DAO / Facade layer]
+    C --> D
+    U --> D
+    O --> D
+    M --> D
+    D -->|JDBC| DB[(SQL Server)]
+    F --> J[JSP views]
 ```
 
-The application uses a Front Controller plus MVC-style organization. `FrontController` parses `*.do` routes and dispatches requests to domain servlet controllers; controllers populate request/session state and render JSP views through a shared layout. Data access is isolated in three DAO/facade classes (`ProductFacade`, `UserFacade`, and `OrderFacade`) over JDBC, while entity classes model the database and session-cart data.
+`FrontController` reads each `*.do` route and sends it to the right servlet. Data access sits in three classes: `ProductFacade`, `UserFacade` and `OrderFacade`.
+
+### Checkout in one transaction
+
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant O as OrderController
+    participant F as OrderFacade
+    participant DB as SQL Server
+    Customer->>O: Confirm order
+    O->>F: Create order
+    F->>DB: Begin transaction
+    F->>DB: Shipping, order, details, payment
+    alt Every step succeeds
+        F->>DB: Commit
+        O-->>Customer: Order placed
+    else A step fails
+        F->>DB: Roll back everything
+        O-->>Customer: Show an error
+    end
+```
 
 ## My Role
 
